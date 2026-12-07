@@ -300,6 +300,26 @@ class LocalDisabledWords(unittest.TestCase):
         self.assertEqual(d.suggest("bra ")[0], "ka")
 
 
+class TrainingSnapshotTests(unittest.TestCase):
+    def test_rebuilt_snapshot_reproduces_counts_and_local_filter(self):
+        d = device()
+        d.set_base(["bra prr klo"])
+        d.learn(A, ["bra ka lo", "bra mi po"])
+        d.learn(B, ["bra nu zu"])
+        d.set_current_user("alice")
+        d.local_disable("ka")
+        snapshot = d.training_snapshot()
+        self.assertEqual(snapshot["local_disabled"], ["ka"])
+
+        rebuilt = Device.from_training_snapshot(snapshot)
+        for prefix in ("", "bra ", "bra k", "nu "):
+            self.assertEqual(rebuilt.counts_for(prefix), d.counts_for(prefix), prefix)
+            self.assertEqual(rebuilt.suggest(prefix), d.suggest(prefix), prefix)
+        # The rebuild is a count-level copy: authorship is not needed.
+        self.assertEqual(rebuilt._model, d._model)
+        self.assertEqual(rebuilt.vocabulary(), d.vocabulary())
+
+
 class EngineInvariants(unittest.TestCase):
     def test_counts_are_owner_agnostic(self):
         d1 = device()

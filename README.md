@@ -28,9 +28,49 @@ and the security/replay analysis.
 synth_ime/
   seal.py      HMAC-SHA256 encrypt-then-MAC seal (stdlib only)
   engine.py    Device: learn / exit / restore / suggest / chain / local words
+  exam.py      Station: hash-chained exam records, delegations, retake seats
   corpus.py    synthetic-word corpora
   cli.py       command-line driver
 tests/         unittest suite (no third-party deps)
+examples/      end-to-end night-to-day continuity demo
+```
+
+## Night-shift exam continuity
+
+When the shared tablet powers off mid-assessment, the next shift cannot rebuild
+what a candidate saw from a personal word table that changed overnight.
+`synth_ime.exam.Station` records every actually-seen prompt in a hash-chained
+entry together with a reconstructable **training-state snapshot** (live counts,
+base corpus, revocation epochs, the candidate's local disabled list). The
+private payload is sealed under the station key; only an invigilator holding a
+real, in-scope delegation can open it, and every opening is audited.
+
+```python
+from synth_ime.engine import Device, MemoryStore
+from synth_ime.exam import Station
+
+dev = Device(MemoryStore())
+dev.learn(TOK_C1, ["bra ka lo", "bra mi po"])
+st = Station(device=dev, master_key=station_key)
+st.register_candidate("E001", TOK_C1, required_steps=3)
+st.record_prompt("E001", TOK_C1, "night-1", "bra ")   # sealed, hash-chained
+st.delegate("DG-1", TOK_INV, "E001", "night-1", ["read_private"])
+st.read_private_prompt("E001", 0, TOK_INV)            # delegated + audited
+st.verify_report()                                    # rebuild state, re-derive
+st.recognise_shift("night-1", TOK_INV)
+st.progress("E001")   # recognised / outstanding, traceable by exam number
+```
+
+Evidence can be reassigned to another candidate (custody events, chain never
+rewritten) and the retake seat pool can be resized; both mutations are covered
+by tests. See [EXAM_DESIGN.md](EXAM_DESIGN.md) for the data model, the
+authorization rules, and the chosen power-off recovery route versus the
+reconstruct-only alternative. A sealed baseline of the pre-extension engine
+lives in the `night-shift-baseline` git worktree under
+`.worktrees/night-baseline/evidence/`.
+
+```bash
+PYTHONPATH=. python3 examples/night_to_day_demo.py
 ```
 
 ## Quick start (Python API)
@@ -82,4 +122,6 @@ python3 -m unittest discover -s tests -v
 The suite covers: exact baseline equivalence (randomised brute force),
 shared-word survival, multi-member retention, reteach disappearance, order
 independence, reboot non-resurrection, idempotent/repeated exit, backup replay
-refusal, per-user local filtering, and seal tamper detection.
+refusal, per-user local filtering, seal tamper detection, and the exam-office
+layer (verifiable hash-chained records, delegated private access, recognition,
+custody transfer and retake-seat quota mutations).

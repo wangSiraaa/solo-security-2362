@@ -535,3 +535,45 @@ class Device:
                     words.add(p)
                 words.update(row)
         return sorted(words)
+
+    # ------------------------------------------------- training-state snapshot
+    def training_snapshot(self, current_user: Optional[str] = None) -> dict:
+        """Canonical, reconstructable description of the current training state.
+
+        An exam record stores this alongside the prompts a candidate actually
+        saw, so a later shift can rebuild the same device and check the prompts
+        instead of trusting a personal word table that may have changed since.
+        Revoked token hashes are included because they bound the epoch/replay
+        state; they reveal no taught text.
+        """
+        user = self.state["local"].get("current") if current_user is None else current_user
+        disabled = sorted(self.state["local"]["disabled"].get(user or "", []))
+        return {
+            "base": list(self.state["base"]),
+            "model": json.loads(json.dumps(self._model)),
+            "revoked": {th: rec["last_epoch"] for th, rec in self.state["revoked"].items()},
+            "current_user": user or "",
+            "local_disabled": disabled,
+        }
+
+    @classmethod
+    def from_training_snapshot(
+        cls, snapshot: dict, master_key: Optional[bytes] = None
+    ) -> "Device":
+        """Rebuild the in-memory device a :meth:`training_snapshot` describes.
+
+        Counts are installed directly, so verification never depends on who
+        taught what after the fact — only on the counts that were live.
+        """
+        dev = cls(MemoryStore(), master_key=master_key)
+        dev.set_base(snapshot.get("base", []))
+        dev._model = json.loads(json.dumps(snapshot.get("model", {})))
+        for th, last_epoch in snapshot.get("revoked", {}).items():
+            dev.state["revoked"][th] = {"last_epoch": int(last_epoch)}
+        user = snapshot.get("current_user", "") or ""
+        if user:
+            dev.set_current_user(user)
+        for word in snapshot.get("local_disabled", []):
+            dev.local_disable(word)
+        dev._save()
+        return dev
