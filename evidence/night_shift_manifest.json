@@ -1,0 +1,92 @@
+{
+  "assertions": {
+    "disable_keeps_model": true,
+    "exit_and_disable_both_rewrite_next_word": true,
+    "exit_changes_model": true
+  },
+  "invented_inputs": [
+    "bra ka lo",
+    "bra mi po",
+    "bra nu zu"
+  ],
+  "key_fingerprint": "ef1597a9791f6f5d7a772e15a59377aefc654f719a532c5e81ad709900c97e41",
+  "observations": [
+    {
+      "counts": {
+        "ka": 2,
+        "mi": 1,
+        "nu": 1
+      },
+      "model_commit": "dc027c8ed95b65d031018948affbeaf8944eed211447fd601523ead7202bf075",
+      "next_words": [
+        "ka",
+        "mi",
+        "nu"
+      ],
+      "sealed_state_commit": "9e1ecf060bf7961b4a5810932f2a2d80f28c5e4280fb744ee49aee5b27a386c3",
+      "state": "both-present"
+    },
+    {
+      "counts": {
+        "ka": 1,
+        "nu": 1
+      },
+      "ka_survives_via_B": true,
+      "mi_still_present": false,
+      "model_commit": "e6f584b5795f8cd96d1e3f29efd42ba8ef087e91a54f5dc189eb9c35497fea90",
+      "next_words": [
+        "ka",
+        "nu"
+      ],
+      "sealed_state_commit": "30eb8b07ada276fa0ec7dd8e17f03284b73fe0a8ce06892eb0f0b7c1b880ce16",
+      "state": "A-withdrawn"
+    },
+    {
+      "counts": {
+        "ka": 1,
+        "nu": 1
+      },
+      "model_commit": "e6f584b5795f8cd96d1e3f29efd42ba8ef087e91a54f5dc189eb9c35497fea90",
+      "model_unchanged_by_disable": true,
+      "next_words": [
+        "nu"
+      ],
+      "sealed_state_commit": "42a1e8082a2f8d55f1e0f611eb7f9a9ffd066d8ba458a463f877cea80a2dab9e",
+      "state": "A-withdrawn+B-local-disables-ka"
+    }
+  ],
+  "prefix": "bra ",
+  "schema": "night-shift-baseline-v1",
+  "sealed_state": {
+    "base": [],
+    "kdev": null,
+    "local": {
+      "current": "candidate-b",
+      "disabled": {
+        "": [],
+        "candidate-b": [
+          "ka"
+        ]
+      }
+    },
+    "members": {
+      "ue930770c49cc": {
+        "epoch": 1,
+        "token_hash": "e930770c49cc295985ad69ce7347f1fe17fb46d893d569de9e40c3ff68319fe5"
+      }
+    },
+    "receipts": {
+      "ue930770c49cc": {
+        "blob": "eUg/k5WUbh0X8CYAvtR9yM7ZhOr8fisRkVq3Gr4bldI+dYqLVrXQX6Vst9HTVmTTuzybu9OoSSgdEhffcAMkBklEqwlmlyFPF/SZZijoHifpr+m3XZE4A/oC63OO0Lzdk+MddN573BuKE2Mwg5TIVFIdrgGW98T3PIBI4VerwH9abeDNkLMoW0kk/iLtt7uxKamkgz2CPPV8N4RazpZ1ggNw8a8+XDPZc2mI9Q==",
+        "epoch": 1
+      }
+    },
+    "revoked": {
+      "5d6dba61866bedd2fc6edf9200079f13fce31fce417577f3cc9fb67b8175903c": {
+        "last_epoch": 1
+      }
+    },
+    "sealed_model": "CtwHPzDZrxhQnIIucbgQWd12iTo8kEAhrdHIUJxrQfIGygPjJFPeZSsW8zUJht545Npfkjt9U+R3KbBukA7Mik3xVu0WBDTdNJOuWa8RSyhmOfpfa1ZXb3kNNqrds4NS00RXK2JsGjyO8+HQ0xVxTiOL+vbMVssqoiNPU1w/Q/2nDc08W0uBwfugNkm4l6Rq1YTMIfNfZHSIocwNR1R+ZqToS7o0kgpgGt6prw==",
+    "version": 2
+  }
+}
