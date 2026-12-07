@@ -20,11 +20,25 @@ import hashlib
 import json
 import os
 
+from synth_ime import seal as seal_mod
 from synth_ime.engine import Device, MemoryStore
 
 # Deterministic device key (32 bytes) so the manifest is reproducible in the
 # worktree; a real deployment would keep this key off the tablet.
 KEY = bytes(range(32))
+
+# The production seal draws a random nonce per message; evidence capture wants
+# a byte-reproducible manifest, so pin the nonce to a counter for this script
+# only (the sealing library itself keeps random nonces).
+_NONCE_COUNTER = [0]
+
+
+def _fixed_nonce(size: int) -> bytes:
+    _NONCE_COUNTER[0] += 1
+    return _NONCE_COUNTER[0].to_bytes(4, "big").rjust(size, b"\0")
+
+
+seal_mod.os.urandom = _fixed_nonce  # type: ignore[attr-defined]
 
 A = "a" * 64   # candidate who may leave
 B = "b" * 64   # candidate who stays
